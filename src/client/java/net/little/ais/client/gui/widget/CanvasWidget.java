@@ -1,5 +1,7 @@
 package net.little.ais.client.gui.widget;
 
+import com.mojang.blaze3d.platform.cursor.CursorType;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.little.ais.ai.math.BatchMatrix;
 import net.little.ais.ai.math.Matrix;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -26,6 +28,7 @@ public class CanvasWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        if (isHovered()) graphics.requestCursor(CursorTypes.CROSSHAIR);
         int x = getX();
         int y = getY();
         double brushSize = getBrushSize();

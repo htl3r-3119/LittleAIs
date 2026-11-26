@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.FittingMultiLineTextWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.joml.Matrix3x2fStack;
 
 import java.awt.*;
 
@@ -17,6 +18,8 @@ public class RedstoneFunctionConverterScreen extends Screen {
 
     private static final int TEXT_COLOR = Color.WHITE.getRGB();
     RedstoneFunctionConverterBlockEntity entity;
+    FittingMultiLineTextWidget multiLineTextWidget;
+    ScrollableListWidget entries;
 
     public RedstoneFunctionConverterScreen(Component title, RedstoneFunctionConverterBlockEntity eR) {
         super(title);
@@ -26,9 +29,9 @@ public class RedstoneFunctionConverterScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        int WIDTH = (int) (this.width*0.8);
-        int HEIGHT = (int) (this.height*0.8);
-        FittingMultiLineTextWidget multiLineTextWidget = new FittingMultiLineTextWidget(
+        int WIDTH = Math.min(400, (int) (this.width*0.8));
+        int HEIGHT = Math.min(300, (int) (this.height*0.8));
+        this.multiLineTextWidget = new FittingMultiLineTextWidget(
                 this.width/2-WIDTH/2,this.height/2-HEIGHT/2,
                 WIDTH/2,HEIGHT,
                 Component.literal(
@@ -39,7 +42,7 @@ public class RedstoneFunctionConverterScreen extends Screen {
                 Minecraft.getInstance().font
         );
         this.addRenderableWidget(multiLineTextWidget);
-        ScrollableListWidget entries = new ScrollableListWidget(
+        this.entries = new ScrollableListWidget(
                 this.width / 2, this.height/2-HEIGHT/2,
                 WIDTH / 2, HEIGHT,
                 120,20,
@@ -87,7 +90,7 @@ public class RedstoneFunctionConverterScreen extends Screen {
         Component head = Component.literal("Signal Converter").withStyle(
                 style -> style.withBold(true).withUnderlined(true)
         );
-        graphics.text(this.font, head, this.width/2-this.font.width(head)/2, (int) (this.height/2.-this.height*0.4)-this.font.lineHeight-2, TEXT_COLOR);
+        graphics.text(this.font, head, this.width/2-this.font.width(head)/2, this.multiLineTextWidget.getY() - this.font.lineHeight-2, TEXT_COLOR);
         super.extractRenderState(graphics, mouseX, mouseY, a);
     }
 

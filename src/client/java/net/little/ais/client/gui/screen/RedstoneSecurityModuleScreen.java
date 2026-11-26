@@ -8,9 +8,8 @@ import net.little.ais.network.redstonesecurity.RedstoneSecurityModulePayload;
 import net.little.ais.network.redstonesecurity.RedstoneSecurityModulePredictionPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.FittingMultiLineTextWidget;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -23,10 +22,11 @@ public class RedstoneSecurityModuleScreen extends Screen {
     BlockPos pos;
     UUID owner;
     boolean isOwner;
-    FittingMultiLineTextWidget prediction;
-    FittingMultiLineTextWidget test;
+    EditBox prediction;
     CanvasWidget canvas;
 
+    private static final float scaleH = 0.004166666666666667f;
+    private static final float scaleW = 0.00234192037470726f;
     private static final int TEXT_COLOR = Color.WHITE.getRGB();
 
     public RedstoneSecurityModuleScreen(Component title, RedstoneSecurityBlockEntity entity, UUID player) {
@@ -42,10 +42,16 @@ public class RedstoneSecurityModuleScreen extends Screen {
 
         int W = (int) (this.width*0.7);
         int H = (int) (this.height*0.7);
-        int S = Math.min(W,H);
+        int S = Math.min(200,Math.min(W,H));
+
+        double topWidgetWidth = S/3.;
+        double topWidgetHeight = Math.min(20,(int)(20*this.height*scaleH));
+
+        int bottomWidgetWidth = S/3;
+        int bottomWidgetHeight = Math.min(20,(int)(20*this.height*scaleH));;
 
         int x = this.width/2-S/2;
-        int y = this.height/2-S/2-20;
+        int y = (int) (this.height/2.-S/2.-topWidgetHeight/2);
 
         this.canvas = new CanvasWidget(x, y, S, S, Component.literal("canvas"));
         this.addRenderableWidget(this.canvas);
@@ -56,12 +62,9 @@ public class RedstoneSecurityModuleScreen extends Screen {
         // Tool     Test    Prediction
         // Reset    Send    Config
 
-        int topWidgetWidth = S/3;
-        int topWidgetHeight = 20;
-
         Button tool = Button.builder(Component.literal("eraser"), this::switchTool).bounds(
                 startX,startY,
-                topWidgetWidth,topWidgetHeight
+                (int) topWidgetWidth, (int) topWidgetHeight
         ).tooltip(Tooltip.create(Component.literal("Change Tool"))).build();
 
         Button test = Button.builder(Component.literal("test"), _ -> {
@@ -72,25 +75,23 @@ public class RedstoneSecurityModuleScreen extends Screen {
                     true
             ));
         }).bounds(
-                startX+topWidgetWidth,startY,
-                topWidgetWidth,topWidgetHeight
+                (int) (startX+topWidgetWidth),startY,
+                (int) topWidgetWidth, (int) topWidgetHeight
         ).tooltip(
                Tooltip.create(Component.literal("Sending drawing to check what digit is recognized"))
         ).build();
 
-        this.prediction = new FittingMultiLineTextWidget(
-                startX+2*topWidgetWidth,startY,
-                topWidgetWidth,topWidgetHeight,
-                Component.literal(""),
-                Minecraft.getInstance().font
+        this.prediction = new EditBox(
+                Minecraft.getInstance().font,
+                (int) (startX+2*topWidgetWidth),startY,
+                (int) topWidgetWidth, (int) topWidgetHeight,
+                Component.literal("Prediction")
         );
+        this.prediction.setEditable(false);
+        this.prediction.setCentered(true);
         this.prediction.setTooltip(Tooltip.create(Component.literal("The number last recognized of your drawings")));
-        this.prediction.setSize(topWidgetWidth,topWidgetHeight);
 
         startY+=topWidgetHeight;
-
-        int bottomWidgetWidth = S/3;
-        int bottomWidgetHeight = 20;
 
         Button resetButton = Button.builder(
                 Component.literal("reset"),
@@ -166,7 +167,7 @@ public class RedstoneSecurityModuleScreen extends Screen {
     }
 
     public void showPrediction(int res) {
-        this.prediction.setMessage(Component.literal(String.valueOf(res)));
+        this.prediction.setValue(String.valueOf(res));
     }
 
     @Override
