@@ -16,9 +16,7 @@ import net.little.ais.network.redstonesecurity.RedstoneSecurityModuleCheckPayloa
 import net.little.ais.network.redstonesecurity.RedstoneSecurityModulePayload;
 import net.little.ais.network.redstonesecurity.RedstoneSecurityModulePredictionPayload;
 import net.little.ais.network.redstonesecurity.RedstoneSecurityModulePredictionResultPayload;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 public class ModPayloads {
 
@@ -95,6 +93,7 @@ public class ModPayloads {
                     BatchMatrix batchMatrix = new BatchMatrix(28, 28, 1);
                     batchMatrix.fill(payload.required());
                     int predict = StaticModel.REDSTONE_SECURITY_MODEL().predict(new Tensor(batchMatrix));
+                    ServerPlayNetworking.send(player, new RedstoneSecurityModulePredictionResultPayload(predict));
                     rS.setRequired(predict);
                     rS.setChanged();
                 }

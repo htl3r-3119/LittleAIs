@@ -11,7 +11,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.FittingMultiLineTextWidget;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -85,7 +84,7 @@ public class RedstoneSecurityModuleScreen extends Screen {
                 Component.literal(""),
                 Minecraft.getInstance().font
         );
-        this.prediction.setTooltip(Tooltip.create(Component.literal("The number last recognized by your drawings")));
+        this.prediction.setTooltip(Tooltip.create(Component.literal("The number last recognized of your drawings")));
         this.prediction.setSize(topWidgetWidth,topWidgetHeight);
 
         startY+=topWidgetHeight;
@@ -170,4 +169,8 @@ public class RedstoneSecurityModuleScreen extends Screen {
         this.prediction.setMessage(Component.literal(String.valueOf(res)));
     }
 
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
 }

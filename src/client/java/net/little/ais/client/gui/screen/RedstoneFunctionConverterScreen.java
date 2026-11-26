@@ -91,6 +91,8 @@ public class RedstoneFunctionConverterScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, a);
     }
 
-
-
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
 }
