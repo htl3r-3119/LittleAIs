@@ -32,7 +32,7 @@ public class Matrix {
     private Matrix(int r, int c, double[] vals) {
         this.r = r;
         this.c = c;
-        this.vals = new double[r*c];
+        this.vals = vals;
     }
 
     public double get(int r, int c) {
