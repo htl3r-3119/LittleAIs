@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.sun.jna.platform.win32.Variant;
 import io.netty.buffer.ByteBuf;
 import net.little.ais.ai.math.BatchMatrix;
+import net.little.ais.ai.math.Matrix;
 import net.little.ais.ai.tensor.Tensor;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -120,17 +121,38 @@ public class DataSet implements Iterable<Map.Entry<DataSet.Input, Integer>> {
         return this.TABLE.isEmpty();
     }
 
-    public Tensor[] getTrainingData() {
-        BatchMatrix inputs = new BatchMatrix(this.TABLE.size(), 1, 3);
-        BatchMatrix targets = new BatchMatrix(this.TABLE.size(), 1, 16);
+    public Tensor[][] getTrainingData() {
+        int size = this.TABLE.size();
+        int batches = (int) Math.ceil((double) size / RedstoneConverterModel.BATCH_SIZE);
+        Tensor[][] data = new Tensor[batches][2];
+        int batch = 0;
         int idx = 0;
-        for (Map.Entry<Input, Integer> entry : this.TABLE.entrySet()) {
-            Input key = entry.getKey();
-            Integer val = entry.getValue();
-            inputs.set(idx,0,0,key.a/15.); inputs.set(idx,0,1,key.b/15.); inputs.set(idx,0,2,key.c/15.);
-            targets.set(idx++,0,val,1.);
+        for (int i = 0; i < data.length; i++) {
+            int batchSize = RedstoneConverterModel.BATCH_SIZE;
+            if (data.length-1 == i) {
+                int rest = size % batchSize;
+                if (rest != 0) {
+                    batchSize = rest;
+                }
+            }
+            data[i][0] = new Tensor(new BatchMatrix(batchSize, 1, 48));
+            data[i][1] = new Tensor(new BatchMatrix(batchSize, 1, 16));
         }
-        return new Tensor[]{new Tensor(inputs), new Tensor(targets)};
+        for (var entry : this.TABLE.entrySet()) {
+            Input key = entry.getKey();
+            Integer value = entry.getValue();
+            BatchMatrix input = (BatchMatrix) data[batch][0].MATRIX;
+            BatchMatrix target = (BatchMatrix) data[batch][1].MATRIX;
+            input.set(idx, 0, key.a(), 1);
+            input.set(idx, 0, key.b()+16, 1);
+            input.set(idx, 0, key.c()+32, 1);
+            target.set(idx,0,value,1);
+            if (++idx%input.b()==0) {
+                batch++;
+                idx = 0;
+            }
+        }
+        return data;
     }
 
     @Override

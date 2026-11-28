@@ -13,6 +13,8 @@ import java.util.List;
 
 public class RedstoneConverterModel {
 
+    public static final int BATCH_SIZE = 16;
+
     Layer model;
     Loss loss;
     Optimizer opt;
@@ -22,7 +24,7 @@ public class RedstoneConverterModel {
 
     public RedstoneConverterModel() {
         this.model = new Sequential(List.of(
-                new Linear(3,64),
+                new Linear(48,64),
                 new Relu(),
                 new Linear(64,16)
         ));
@@ -34,23 +36,28 @@ public class RedstoneConverterModel {
     }
 
     public int predict(int a, int b, int c) {
-        Matrix i = new Matrix(1,3);
-        i.fill(a/15.,b/15.,c/15.);
+        Matrix i = new Matrix(1,48);
+        i.set(0,a,1);
+        i.set(0,b+16,1);
+        i.set(0,c+32,1);
         return Functions.softmax(this.model.forward(new Tensor(i)).MATRIX).argMax();
     }
 
     public double train() {
         if (this.dataSet.isEmpty()) return Double.NaN;
-        Tensor[] trainingData = this.dataSet.getTrainingData();
+        Tensor[][] dataBatches = this.dataSet.getTrainingData();
         double totalLoss = 0;
-        for (int i = 0; i < this.EPOCHS; i++) {
-            Tensor logits = this.model.forward(trainingData[0]);
-            Tensor loss = this.loss.forward(logits, trainingData[1]);
-            totalLoss += loss.MATRIX.sum();
-            loss.backward();
+        for (int i = 0; i < dataBatches.length; i++) {
+            Tensor[] trainingData = dataBatches[i];
+            for (int j = 0; j < this.EPOCHS; j++) {
+                Tensor logits = this.model.forward(trainingData[0]);
+                Tensor loss = this.loss.forward(logits, trainingData[1]);
+                totalLoss += loss.MATRIX.sum();
+                loss.backward();
 
-            this.opt.step(this.LR);
-            this.opt.zeroGrad();
+                this.opt.step(this.LR);
+                this.opt.zeroGrad();
+            }
         }
         return totalLoss/EPOCHS;
     }
