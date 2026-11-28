@@ -92,7 +92,10 @@ public class DataMapEntryWidget extends AbstractWidget {
     public boolean keyPressed(KeyEvent event) {
         int code = event.keycode();
         int arrIdx = Math.min(this.current,3);
-        if (code == 1073741905) {
+        if (code >= '0' && code <= '9') {
+            this.data[arrIdx] = this.data[arrIdx] == 1 && code <= '5' ? 10 + (code-'0') : code-'0';
+        }
+        else if (code == 1073741905) {
             this.data[arrIdx] = Math.max(this.data[arrIdx]-1,0);
             return true;
         }
