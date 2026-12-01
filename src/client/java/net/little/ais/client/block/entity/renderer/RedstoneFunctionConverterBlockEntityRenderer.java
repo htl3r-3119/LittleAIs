@@ -14,12 +14,13 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
 import java.awt.*;
 
 public class RedstoneFunctionConverterBlockEntityRenderer implements BlockEntityRenderer<RedstoneFunctionConverterBlockEntity, RedstoneFunctionConverterBlockEntityRenderState> {
+
+    public static final int OUTLINE_COLOR = Color.BLACK.getRGB();
 
     public RedstoneFunctionConverterBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -47,11 +48,11 @@ public class RedstoneFunctionConverterBlockEntityRenderer implements BlockEntity
                 -width/2f, -4f,
                 Component.literal(s).getVisualOrderText(),
                 true,
-                Font.DisplayMode.SEE_THROUGH,
+                Font.DisplayMode.NORMAL,
                 state.lightCoords,
                 0xffffffff,
                 0,
-                Color.BLACK.getRGB()
+                OUTLINE_COLOR
         );
         poseStack.popPose();
     }
