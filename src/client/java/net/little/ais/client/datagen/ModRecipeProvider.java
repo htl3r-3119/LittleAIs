@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.little.ais.block.ModBlocks;
+import net.little.ais.items.ModItems;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -49,6 +50,15 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .define('O', () -> Items.OBSERVER)
                         .define('C', () -> Items.COPPER_INGOT)
                         .unlockedBy(getHasName(Items.OBSERVER), has(Items.OBSERVER))
+                        .save(output);
+                shaped(RecipeCategory.REDSTONE, ModItems.REDSTONE_SIGNAL_CONVERTER_DATA_SHEET, 1)
+                        .pattern("PLP")
+                        .pattern("PDP")
+                        .pattern("PLP")
+                        .define('P', () -> Items.PAPER)
+                        .define('L', () -> Items.LEATHER)
+                        .define('D', Items.DYE::blue)
+                        .unlockedBy(getHasName(ModBlocks.REDSTONE_FUNCTION_CONVERTER_BLOCK), has(ModBlocks.REDSTONE_FUNCTION_CONVERTER_BLOCK))
                         .save(output);
             }
         };

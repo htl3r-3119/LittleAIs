@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "D": "minecraft:blue_dye",
+    "L": "minecraft:leather",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    "PLP",
+    "PDP",
+    "PLP"
+  ],
+  "result": {
+    "id": "little_ais:redstone_signal_converter_data_sheet"
+  }
+}
