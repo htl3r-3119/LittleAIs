@@ -11,6 +11,8 @@ import java.util.function.Function;
 
 public class ModItems {
 
+    public static final Item REDSTONE_SIGNAL_CONVERTER_DATA_SHEET = register(create("redstone_signal_converter_data_sheet"), RedstoneSignalConverterDataSheetItem::new, new Item.Properties().stacksTo(1));
+
     public static void initialize() {
         LittleAIs.LOGGER.info("Initializing Items");
     }

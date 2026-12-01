@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "little_ais:item/redstone_signal_converter_data_sheet"
+  }
+}

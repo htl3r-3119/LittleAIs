@@ -11,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 
 public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
 
@@ -93,6 +95,10 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
         output.store(name, Matrix.CODEC, m);
     }
 
+    private void saveMatrix(String name, Matrix m, CompoundTag output) {
+        output.store(name, Matrix.CODEC, m);
+    }
+
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
@@ -113,6 +119,10 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
     }
 
     private void loadMatrix(String name, Matrix m, ValueInput input) {
+        input.read(name, Matrix.CODEC).ifPresent(matrix -> m.fill(matrix.values()));
+    }
+
+    private void loadMatrix(String name, Matrix m, CompoundTag input) {
         input.read(name, Matrix.CODEC).ifPresent(matrix -> m.fill(matrix.values()));
     }
 
@@ -152,4 +162,30 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
     public int right() {
         return right;
     }
+
+    public void copyDataForSheet(CompoundTag output) {
+        output.store("dataset", DataSet.CODEC, this.MODEL.dataSet);
+        List<Tensor> parameters = this.MODEL.parameters();
+        int i=0;
+        for (Tensor t : parameters) {
+            saveMatrix((i++%2==0 ? "w_" : "b_") + i, t.MATRIX, output);
+        }
+    }
+
+    public void replaceWith(@Nullable CustomData customData) {
+        if (customData == null || customData.isEmpty()) return;
+        CompoundTag compoundTag = customData.copyTag();
+        Optional<DataSet> dataset = compoundTag.read("dataset", DataSet.CODEC);
+        dataset.ifPresent(entries -> {
+            this.getData().clear();
+            this.getData().fill(entries);
+        });
+        List<Tensor> parameters = this.MODEL.parameters();
+        int i=0;
+        for (Tensor t : parameters) {
+            loadMatrix((i++%2==0 ? "w_" : "b_") + i, t.MATRIX, compoundTag);
+        }
+        this.updateInputs(this.left, this.down, this.right, true);
+    }
+
 }

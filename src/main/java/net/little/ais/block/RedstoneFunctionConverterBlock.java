@@ -1,11 +1,13 @@
 package net.little.ais.block;
 
 import net.little.ais.block.entity.RedstoneFunctionConverterBlockEntity;
+import net.little.ais.items.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -70,7 +72,7 @@ public class RedstoneFunctionConverterBlock extends DiodeBlock implements Entity
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (!player.isShiftKeyDown()) {
+        if (!player.isShiftKeyDown() && !player.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.REDSTONE_SIGNAL_CONVERTER_DATA_SHEET)) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof RedstoneFunctionConverterBlockEntity eR) {
                 BlockState blockState = state.setValue(IS_TRAINING, !state.getValue(IS_TRAINING));

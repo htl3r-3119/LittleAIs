@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "little_ais:item/redstone_signal_converter_data_sheet"
+  }
+}

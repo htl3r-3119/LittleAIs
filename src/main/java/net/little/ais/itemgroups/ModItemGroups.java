@@ -3,6 +3,7 @@ package net.little.ais.itemgroups;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.little.ais.LittleAIs;
 import net.little.ais.block.ModBlocks;
+import net.little.ais.items.ModItems;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -21,11 +22,12 @@ public class ModItemGroups {
     }
 
     public static final CreativeModeTab CREATIVE_TAB = FabricCreativeModeTab.builder()
-            .icon(() -> new ItemStack(Items.REDSTONE))
+            .icon(() -> new ItemStack(ModItems.REDSTONE_SIGNAL_CONVERTER_DATA_SHEET))
             .title(Component.translatable("creativeTab.little.ais"))
             .displayItems((parameters, output) -> {
                 output.accept(ModBlocks.REDSTONE_FUNCTION_CONVERTER_BLOCK.asItem());
                 output.accept(ModBlocks.REDSTONE_SECURITY_MODULE_BLOCK.asItem());
+                output.accept(ModItems.REDSTONE_SIGNAL_CONVERTER_DATA_SHEET);
             })
             .build();
 
