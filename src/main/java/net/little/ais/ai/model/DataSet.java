@@ -2,39 +2,35 @@ package net.little.ais.ai.model;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.sun.jna.platform.win32.Variant;
 import io.netty.buffer.ByteBuf;
 import net.little.ais.ai.math.BatchMatrix;
-import net.little.ais.ai.math.Matrix;
 import net.little.ais.ai.tensor.Tensor;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
-public class DataSet implements Iterable<Map.Entry<DataSet.Input, Integer>> {
+public class DataSet implements Iterable<Map.Entry<DataSet.Input, Byte>> {
 
     public static final Codec<Input> INPUT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.INT.fieldOf("a").forGetter(Input::a),
-            Codec.INT.fieldOf("b").forGetter(Input::b),
-            Codec.INT.fieldOf("c").forGetter(Input::c)
+            Codec.BYTE.fieldOf("a").forGetter(Input::a),
+            Codec.BYTE.fieldOf("b").forGetter(Input::b),
+            Codec.BYTE.fieldOf("c").forGetter(Input::c)
             ).apply(instance, Input::new)
     );
 
-    public static final Codec<Pair<Input, Integer>> ENTRY_CODEC = Codec.pair(
+    public static final Codec<Pair<Input, Byte>> ENTRY_CODEC = Codec.pair(
             INPUT_CODEC.fieldOf("key").codec(),
-            Codec.INT.fieldOf("value").codec()
+            Codec.BYTE.fieldOf("value").codec()
     );
 
     public static final Codec<DataSet> CODEC = RecordCodecBuilder.create(
             dataSetInstance -> dataSetInstance.group(
-                    ENTRY_CODEC.listOf().fieldOf("data").forGetter(entries -> entries.entries().stream().map(inputIntegerEntry -> Pair.of(inputIntegerEntry.getKey(), inputIntegerEntry.getValue())).toList())
+                    ENTRY_CODEC.listOf().fieldOf("data").forGetter(entries -> entries.entries().stream().map(entry -> Pair.of(entry.getKey(), entry.getValue())).toList())
             ).apply(dataSetInstance, pairs -> {
-                Map<Input, Integer> collect = pairs.stream().collect(Collectors.toMap(
+                Map<Input, Byte> collect = pairs.stream().collect(Collectors.toMap(
                         Pair::getFirst,
                         Pair::getSecond
                 ));
@@ -42,25 +38,25 @@ public class DataSet implements Iterable<Map.Entry<DataSet.Input, Integer>> {
             })
     );
 
-    private Map<Input, Integer> table() {
+    private Map<Input, Byte> table() {
         return this.TABLE;
     }
 
-    private static StreamCodec<ByteBuf, List<Integer>> LIST_CODEC = ByteBufCodecs.VAR_INT.apply(
+    private static StreamCodec<ByteBuf, List<Byte>> LIST_CODEC = ByteBufCodecs.BYTE.apply(
             ByteBufCodecs.list()
     );
 
     public static StreamCodec<ByteBuf, DataSet> STREAM_CODEC = StreamCodec.of(
             (output, value) -> {
-                List<Integer> list = value.TABLE.entrySet().stream().map(e -> List.of(e.getKey().a, e.getKey().b, e.getKey().c, e.getValue())).flatMap(List::stream).toList();
+                List<Byte> list = value.TABLE.entrySet().stream().map(e -> List.of(e.getKey().a, e.getKey().b, e.getKey().c, e.getValue())).flatMap(List::stream).toList();
                 LIST_CODEC.encode(output, list);
             },
             input -> {
-                List<Integer> decode = LIST_CODEC.decode(input);
+                List<Byte> decode = LIST_CODEC.decode(input);
                 int keys = decode.size()/4;
-                List<int[]> groups = new ArrayList<>();
+                List<byte[]> groups = new ArrayList<>();
                 for (int i = 0; i < keys; i++) {
-                    int[] arr = new int[4];
+                    byte[] arr = new byte[4];
                     int off = i*4;
                     arr[0] = decode.get(off);
                     arr[1] = decode.get(off+1);
@@ -68,8 +64,8 @@ public class DataSet implements Iterable<Map.Entry<DataSet.Input, Integer>> {
                     arr[3] = decode.get(off+3);
                     groups.add(arr);
                 }
-                Map<Input, Integer> entries = groups.stream().collect(Collectors.toMap(
-                        ints -> new Input(ints[0], ints[1], ints[2]),
+                Map<Input, Byte> entries = groups.stream().collect(Collectors.toMap(
+                        bytes -> new Input(bytes[0], bytes[1], bytes[2]),
                         ints -> ints[3]
                 ));
                 return new DataSet(entries);
@@ -77,11 +73,11 @@ public class DataSet implements Iterable<Map.Entry<DataSet.Input, Integer>> {
     );
 
     @Override
-    public Iterator<Map.Entry<Input, Integer>> iterator() {
+    public Iterator<Map.Entry<Input, Byte>> iterator() {
         return DataSet.this.TABLE.entrySet().iterator();
     }
 
-    public Set<Map.Entry<Input, Integer>> entries() {
+    public Set<Map.Entry<Input, Byte>> entries() {
         return this.TABLE.entrySet();
     }
 
@@ -93,15 +89,15 @@ public class DataSet implements Iterable<Map.Entry<DataSet.Input, Integer>> {
         this.TABLE.putAll(entries.TABLE);
     }
 
-    public static record Input(int a, int b, int c) {}
+    public static record Input(byte a, byte b, byte c) {}
 
-    HashMap<Input, Integer> TABLE;
+    HashMap<Input, Byte> TABLE;
 
     public DataSet() {
         this.TABLE = new HashMap<>();
     }
 
-    private DataSet(Map<Input, Integer> entries) {
+    private DataSet(Map<Input, Byte> entries) {
         this.TABLE = new HashMap<>(entries);
     }
 
@@ -110,11 +106,11 @@ public class DataSet implements Iterable<Map.Entry<DataSet.Input, Integer>> {
     }
 
     public void add(int a, int b, int c, int t) {
-        TABLE.put(new Input(a,b,c), t);
+        TABLE.put(new Input((byte) (a&255), (byte) (b&255), (byte) (c&255)), (byte) (t&255));
     }
 
     public void remove(int a, int b, int c) {
-        this.TABLE.remove(new Input(a,b,c));
+        this.TABLE.remove(new Input((byte) (a&255), (byte) (b&255), (byte) (c&255)));
     }
 
     public boolean isEmpty() {
@@ -140,7 +136,7 @@ public class DataSet implements Iterable<Map.Entry<DataSet.Input, Integer>> {
         }
         for (var entry : this.TABLE.entrySet()) {
             Input key = entry.getKey();
-            Integer value = entry.getValue();
+            Byte value = entry.getValue();
             BatchMatrix input = (BatchMatrix) data[batch][0].MATRIX;
             BatchMatrix target = (BatchMatrix) data[batch][1].MATRIX;
             input.set(idx, 0, key.a(), 1);

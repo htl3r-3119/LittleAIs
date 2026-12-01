@@ -28,7 +28,7 @@ public class ScrollableListWidget extends AbstractWidget {
         this.dataSet = dataSet;
         this.childW = childW;
         this.childH = childH;
-        for (Map.Entry<DataSet.Input, Integer> entry : dataSet) {
+        for (Map.Entry<DataSet.Input, Byte> entry : dataSet) {
             DataSet.Input key = entry.getKey();
             int i = entry.getValue();
             add(key.a(), key.b(), key.c(), i);
