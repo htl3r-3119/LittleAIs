@@ -20,13 +20,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
-import java.util.Optional;
 
 public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
 
     private static final int MAX_TRAINING_TIME = 20*30; // 20 ticks * 30 => 30 seconds of training
 
-    private int signal = 0;
+    private byte signal = 0;
     private final RedstoneConverterModel MODEL;
     private int left = 0, down = 0, right = 0;
     private int ticksTraining = 0;
@@ -43,15 +42,14 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
 
     public static void tick(Level level, BlockPos blockPos, BlockState blockState, RedstoneFunctionConverterBlockEntity eR) {
         if (level.isClientSide()) return;
-        if (blockState.getValue(RedstoneFunctionConverterBlock.IS_TRAINING) && !level.isClientSide()) {
+        if (blockState.getValue(RedstoneFunctionConverterBlock.IS_TRAINING)) {
             double train = eR.MODEL.train();
             eR.ticksTraining = eR.ticksTraining + 1;
             if (eR.ticksTraining >= MAX_TRAINING_TIME) {
                 eR.ticksTraining = 0;
                 level.setBlock(blockPos, blockState.setValue(RedstoneFunctionConverterBlock.IS_TRAINING, false), Block.UPDATE_ALL);
             }
-            eR.signal = eR.MODEL.predict(eR.left,eR.down,eR.right);
-            eR.setChanged();
+            eR.updateInputs(eR.left, eR.down, eR.right, true);
         }
     }
 
@@ -77,7 +75,7 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
 
     @Override
     protected void saveAdditional(ValueOutput output) {
-        output.putInt("signal", this.signal);
+        output.putByte("signal", this.signal);
         saveDataSet(output);
         List<Tensor> parameters = this.MODEL.parameters();
         int i=0;
@@ -104,7 +102,7 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
         for (Tensor t : parameters) {
             loadMatrix((i++%2==0 ? "w_" : "b_") + i, t.MATRIX, input);
         }
-        this.signal = input.getIntOr("signal", 0);
+        this.signal = input.getByteOr("signal", (byte) 0);
     }
 
     private void loadDataSet(ValueInput input) {
@@ -115,7 +113,7 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
     }
 
     private void loadMatrix(String name, Matrix m, ValueInput input) {
-        input.read(name, Matrix.CODEC).ifPresent(matrix -> m.fill(matrix.getVals()));
+        input.read(name, Matrix.CODEC).ifPresent(matrix -> m.fill(matrix.values()));
     }
 
     @Override
@@ -127,10 +125,10 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
         if (t instanceof RedstoneFunctionConverterBlockEntity rE) tick(level,blockPos,blockState,rE);
     }
 
-    public void updateInputs(int left, int down, int right) {
+    public void updateInputs(int left, int down, int right, boolean force) {
         if (this.level == null || this.level.isClientSide()) return;
-        if (this.left != left || this.down != down || this.right != right) {
-            this.signal = this.MODEL.predict(left, down, right);
+        if (force || (this.left != left || this.down != down || this.right != right)) {
+            this.signal = (byte) this.MODEL.predict(left, down, right);
             this.left = left;
             this.down = down;
             this.right = right;
@@ -138,15 +136,9 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
                     .setValue(RedstoneFunctionConverterBlock.POWERED_DOWN, this.down() > 0)
                     .setValue(RedstoneFunctionConverterBlock.POWERED_RIGHT, this.right() > 0)
                     .setValue(RedstoneFunctionConverterBlock.POWERED_UP, this.signal() > 0);
-            if (level != null) level.setBlock(getBlockPos(), blockState1, Block.UPDATE_ALL);
+            level.setBlock(getBlockPos(), blockState1, Block.UPDATE_ALL);
             this.setChanged();
         }
-    }
-
-    public void readInputSignal(int[] arr) {
-        arr[0] = this.left;
-        arr[1] = this.down;
-        arr[2] = this.right;
     }
 
     public int left() {

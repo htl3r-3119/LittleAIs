@@ -3,43 +3,58 @@ package net.little.ais.ai.math;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 public class Matrix {
 
-    public static final Codec<double[]> CODEC_DATA = Codec.DOUBLE.listOf().xmap(
-            doubles -> doubles.stream().mapToDouble(Double::doubleValue).toArray(),
-            doubles -> Arrays.stream(doubles).boxed().toList()
+    public static final Codec<float[]> CODEC_DATA = Codec.INT.listOf().xmap(
+            integers -> {
+                float[] arr = new float[integers.size()];
+                for (int i = 0; i < integers.size(); i++) {
+                    arr[i] = Float.intBitsToFloat(integers.get(i));
+                }
+                return arr;
+            },
+            floats -> {
+                List<Integer> arr = new ArrayList<>();
+                for (float fl : floats) {
+                    arr.add(Float.floatToIntBits(fl));
+                }
+                return arr;
+            }
     );
 
     public static final Codec<Matrix> CODEC = RecordCodecBuilder.create(
             matrixInstance -> matrixInstance.group(
                     Codec.INT.fieldOf("row").forGetter(Matrix::r),
                     Codec.INT.fieldOf("col").forGetter(Matrix::c),
-                    CODEC_DATA.fieldOf("vals").forGetter(Matrix::getVals)
+                    CODEC_DATA.fieldOf("vals").forGetter(Matrix::values)
             ).apply(matrixInstance, Matrix::new)
     );
 
     int r, c;
-    double[] vals;
+    float[] vals;
 
     public Matrix(int r, int c) {
-        this(r,c,new double[r*c]);
+        this(r,c,new float[r*c]);
     }
 
-    private Matrix(int r, int c, double[] vals) {
+    private Matrix(int r, int c, float[] vals) {
         this.r = r;
         this.c = c;
         this.vals = vals;
     }
 
-    public double get(int r, int c) {
+    public float get(int r, int c) {
         return this.vals[this.c()*r+c];
     }
 
-    public void set(int r, int c, double d) {
+    public void set(int r, int c, float d) {
         this.vals[r*this.c()+c] = d;
     }
 
@@ -51,7 +66,7 @@ public class Matrix {
         return this.c() == other.r();
     }
 
-    public Matrix iterateSelf(Function<Double, Double> func) {
+    public Matrix iterateSelf(Function<Float, Float> func) {
         for (int idx = 0; idx < this.vals.length; idx++) {
             this.vals[idx] = func.apply(this.vals[idx]);
         }
@@ -81,7 +96,7 @@ public class Matrix {
         return this.clone().iterateSelf(Functions::DIV, other);
     }
 
-    public Matrix iterateSelf(BiFunction<Double, Double, Double> func, Matrix other) {
+    public Matrix iterateSelf(BiFunction<Float, Float, Float> func, Matrix other) {
         if (!this.fitForSimpleOp(other)) {
             throw new RuntimeException(String.format("The dimensions don't fit (%d, %d) | (%d, %d)", this.r, this.c, other.r, other.c));
         }
@@ -112,7 +127,7 @@ public class Matrix {
             for (int b = 0; b < m.b(); b++) {
                 for (int i = 0; i < this.r(); i++) {
                     for (int j = 0; j < other.c(); j++) {
-                        double sum = 0;
+                        float sum = 0;
                         for (int k = 0; k < this.c(); k++) {
                             sum += this.get(i,k) * bm.get(b,k,j);
                         }
@@ -125,7 +140,7 @@ public class Matrix {
         Matrix m = new Matrix(this.r(), other.c());
         for (int i = 0; i < this.r(); i++) {
             for (int j = 0; j < other.c(); j++) {
-                double sum = 0;
+                float sum = 0;
                 for (int k = 0; k < this.c(); k++) {
                     sum += this.get(i,k) * other.get(k,j);
                 }
@@ -145,7 +160,7 @@ public class Matrix {
         return m;
     }
 
-    public void fill(double... vals) {
+    public void fill(float... vals) {
         System.arraycopy(vals, 0, this.vals, 0, vals.length);
     }
 
@@ -170,7 +185,7 @@ public class Matrix {
 
     public static Matrix onesLike(int r, int c) {
         Matrix m = new Matrix(r,c);
-        m.iterateSelf(_ -> 1.);
+        m.iterateSelf(_ -> 1f);
         return m;
     }
 
@@ -182,19 +197,29 @@ public class Matrix {
         return this.c;
     }
 
-    public double sum() {
-        return Arrays.stream(this.vals).sum();
+    public float sum() {
+        float sum = 0;
+        for (float f : this.vals) {
+            sum+=f;
+        }
+        return sum;
     }
 
-    public double max() {
-        return Arrays.stream(this.vals).max().orElse(0.);
+    public float max() {
+        float max = this.vals[0];
+        for (float f : this.vals) {
+            if (f > max) {
+                max = f;
+            }
+        }
+        return max;
     }
 
     public int argMax() {
         int idx = 0;
-        double max = this.vals[0];
+        float max = this.vals[0];
         for (int i = 1; i < this.vals.length; i++) {
-            double val = this.vals[i];
+            float val = this.vals[i];
             if (val > max) {
                 idx = i;
                 max = val;
@@ -203,16 +228,12 @@ public class Matrix {
         return idx;
     }
 
-    public double[] getVals() {
-        return this.vals;
-    }
-
-
     public int size() {
         return this.vals.length;
     }
 
-    public double[] values() {
+    public float[] values() {
         return this.vals;
     }
+
 }

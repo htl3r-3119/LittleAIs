@@ -16,12 +16,12 @@ public class StretchedMatrix extends Matrix {
     }
 
     @Override
-    public double get(int r, int c) {
+    public float get(int r, int c) {
         return super.get(r/this.stretch, c);
     }
 
     @Override
-    public void set(int r, int c, double d) {
+    public void set(int r, int c, float d) {
         super.set(r/this.stretch, c, d);
     }
 

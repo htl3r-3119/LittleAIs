@@ -30,27 +30,27 @@ public class RedstoneSecurityModel {
 
         try {
             // Conv2d
-            double[] floats = WeightLoader.loadWeight("assets/little_ais/data/weight_0");
+            float[] floats = WeightLoader.loadWeight("assets/little_ais/data/weight_0");
             List<Tensor> params = conv2d.getParams();
             assert floats.length == params.getFirst().MATRIX.size();
             params.getFirst().MATRIX.fill(floats);
-            double[] floats1 = WeightLoader.loadWeight("assets/little_ais/data/weight_1");
+            float[] floats1 = WeightLoader.loadWeight("assets/little_ais/data/weight_1");
             assert floats1.length == params.getLast().MATRIX.size();
             params.getLast().MATRIX.fill(floats1);
             // Linear 1
             params = linear1.getParams();
-            double[] floats2 = WeightLoader.loadWeight("assets/little_ais/data/weight_2");
+            float[] floats2 = WeightLoader.loadWeight("assets/little_ais/data/weight_2");
             assert floats2.length == params.getFirst().MATRIX.size();
             params.getFirst().MATRIX.fill(floats2);
-            double[] floats3 = WeightLoader.loadWeight("assets/little_ais/data/weight_3");
+            float[] floats3 = WeightLoader.loadWeight("assets/little_ais/data/weight_3");
             assert floats3.length == params.getLast().MATRIX.size();
             params.getLast().MATRIX.fill(floats3);
             // Linear 2
             params = linear2.getParams();
-            double[] floats4 = WeightLoader.loadWeight("assets/little_ais/data/weight_4");
+            float[] floats4 = WeightLoader.loadWeight("assets/little_ais/data/weight_4");
             assert floats4.length == params.getFirst().MATRIX.size();
             linear2.getParams().getFirst().MATRIX.fill(floats4);
-            double[] floats5 = WeightLoader.loadWeight("assets/little_ais/data/weight_5");
+            float[] floats5 = WeightLoader.loadWeight("assets/little_ais/data/weight_5");
             assert floats5.length == params.getLast().MATRIX.size();
             linear2.getParams().getLast().MATRIX.fill(floats5);
         } catch (IOException e) {

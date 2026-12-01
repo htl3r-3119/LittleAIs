@@ -13,11 +13,11 @@ public class BatchMatrix extends Matrix {
         this.r /= b;
     }
 
-    public double get(int b, int r, int c) {
+    public float get(int b, int r, int c) {
         return this.vals[b*this.r*this.c+r*this.c+c];
     }
 
-    public void set(int b, int r, int c, double d) {
+    public void set(int b, int r, int c, float d) {
         this.vals[b*this.r*this.c+r*this.c+c] = d;
     }
 
@@ -27,7 +27,7 @@ public class BatchMatrix extends Matrix {
 
     public static BatchMatrix onesLike(int b, int r, int c) {
         BatchMatrix m = new BatchMatrix(b,r,c);
-        m.iterateSelf(_ -> 1.);
+        m.iterateSelf(_ -> 1f);
         return m;
     }
 
@@ -53,7 +53,7 @@ public class BatchMatrix extends Matrix {
         for (int b = 0; b < this.b; b++) {
             for (int i = 0; i < this.r; i++) {
                 for (int j = 0; j < other.c; j++) {
-                    double sum = 0;
+                    float sum = 0;
                     for (int k = 0; k < this.c; k++) {
                         sum += this.get(b,i,k) * other.get(k,j);
                     }
@@ -69,7 +69,7 @@ public class BatchMatrix extends Matrix {
         for (int b = 0; b < m.b; b++) {
             for (int i = 0; i < m.r; i++) {
                 for (int j = 0; j < m.c; j++) {
-                    double sum = 0;
+                    float sum = 0;
                     for (int k = 0; k < x.c; k++) {
                         sum += x.get(b, i, k) * y.get(b, k, j);
                     }
@@ -101,7 +101,7 @@ public class BatchMatrix extends Matrix {
     }
 
     @Override
-    public BatchMatrix iterateSelf(BiFunction<Double, Double, Double> func, Matrix other) {
+    public BatchMatrix iterateSelf(BiFunction<Float, Float, Float> func, Matrix other) {
         if (!this.fitForSimpleOp(other)) {
             throw new RuntimeException(String.format("The dimensions don't fit (%d, %d) | (%d, %d)", this.r, this.c, other.r, other.c));
         }
@@ -159,7 +159,7 @@ public class BatchMatrix extends Matrix {
         BatchMatrix batchMatrix = new BatchMatrix(this.b(), 1,1);
         for (int i = 0; i < this.b(); i++) {
             int off = i*this.r()*this.c();
-            double sum = 0;
+            float sum = 0;
             for (int j = 0; j < this.r()*this.c(); j++) {
                 sum+=this.vals[off+j];
             }

@@ -12,7 +12,7 @@ public class Tensor {
 
     public Tensor(Matrix m) {
         this.MATRIX = m;
-        GRAD = m.clone().iterateSelf(_ -> 0.);
+        GRAD = m.clone().iterateSelf(_ -> 0f);
     }
 
     public Tensor add(Tensor t) {
@@ -49,7 +49,7 @@ public class Tensor {
     }
 
     public void zeroGrad() {
-        this.GRAD.iterateSelf(_ -> 0.);
+        this.GRAD.iterateSelf(_ -> 0f);
     }
 
     @Override

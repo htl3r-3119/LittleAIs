@@ -32,7 +32,7 @@ public class Conv2d implements Layer {
 
         this.f = filters;
 
-        this.kernels = new Tensor(new Matrix(this.wk*this.hk*this.channels, this.f).iterateSelf(_ -> (Math.random()-0.5)*0.1));
+        this.kernels = new Tensor(new Matrix(this.wk*this.hk*this.channels, this.f).iterateSelf(_ -> (float) ((Math.random()-0.5)*0.1)));
         this.bias = new Tensor(new Matrix(1, this.f));
     }
 

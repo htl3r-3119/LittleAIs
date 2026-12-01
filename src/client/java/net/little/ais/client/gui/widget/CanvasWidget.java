@@ -15,7 +15,7 @@ import java.awt.*;
 public class CanvasWidget extends AbstractWidget {
 
     private static final int BRUSH_RADIUS = 1;
-    private static final double alpha = 1;
+    private static final float alpha = 1;
     public int color = 255;
 
     BatchMatrix pixel = new BatchMatrix(28,28,1);
@@ -72,7 +72,7 @@ public class CanvasWidget extends AbstractWidget {
     }
 
     private void paintPixel(int x, int y, int color) {
-        this.pixel.set(y,x,0, Math.min(255, Math.max(0,(color+this.pixel.get(y,x,0))*alpha + this.pixel.get(y,x,0)*(1-alpha))));
+        this.pixel.set(y,x,0, Math.min(255f, Math.max(0f,(color+this.pixel.get(y,x,0))*alpha + this.pixel.get(y,x,0)*(1f-alpha))));
     }
 
     @Override
@@ -177,11 +177,11 @@ public class CanvasWidget extends AbstractWidget {
     }
 
     public Matrix read() {
-        return this.pixel.clone().iterateSelf(x -> x / 255.);
+        return this.pixel.clone().iterateSelf(x -> x / 255f);
     }
 
     public void reset() {
-        this.pixel.iterateSelf(_ -> 0.);
+        this.pixel.iterateSelf(_ -> 0f);
     }
 
 }

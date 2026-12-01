@@ -6,7 +6,7 @@ import java.io.*;
 
 public final class WeightLoader {
 
-    public static double[] loadWeight(String path) throws IOException {
+    public static float[] loadWeight(String path) throws IOException {
         try (InputStream is = LittleAIs.class.getClassLoader().getResourceAsStream(path)) {
 
             if (is == null) {
@@ -18,7 +18,7 @@ public final class WeightLoader {
             is.transferTo(bOut);
 
             byte[] bytes = bOut.toByteArray();
-            double[] arr = new double[bytes.length/Float.BYTES];
+            float[] arr = new float[bytes.length/Float.BYTES];
             int n=0;
             for (int i=0; i<bytes.length; i+=Float.BYTES) {
                 arr[n++] = readFloat(bytes, i);

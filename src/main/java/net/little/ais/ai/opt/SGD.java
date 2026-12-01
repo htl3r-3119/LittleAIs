@@ -13,9 +13,9 @@ public class SGD extends Optimizer {
     }
 
     @Override
-    public void step(double lr) {
+    public void step(float lr) {
         this.params.forEach(tensor -> {
-            Matrix grad = tensor.GRAD.clone().iterateSelf(aDouble -> aDouble*lr);
+            Matrix grad = tensor.GRAD.clone().iterateSelf(aFloat -> aFloat * lr);
             tensor.MATRIX.iterateSelf(Functions::SUB,grad);
         });
     }

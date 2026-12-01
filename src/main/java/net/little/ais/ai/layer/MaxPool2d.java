@@ -19,7 +19,7 @@ public class MaxPool2d implements Layer {
         Matrix matrix = input.MATRIX;
         BatchMatrix bm;
         if (!(matrix instanceof BatchMatrix)) {
-            double temp = Math.sqrt(matrix.r());
+            float temp = (float) Math.sqrt(matrix.r());
             bm = new BatchMatrix((int) Math.ceil(temp), (int) Math.floor(temp), matrix.c());
             bm.fill(matrix);
         } else {
@@ -29,12 +29,12 @@ public class MaxPool2d implements Layer {
         for (int b = 0; b < res.b(); b++) {
             for (int r = 0; r < res.r(); r++) {
                 for (int c = 0; c < res.c(); c++) {
-                    double max = -Double.MAX_VALUE;
+                    float max = -Float.MAX_VALUE;
                     int bOff = b*this.n;
                     int rOff = r*this.n;
                     for (int i = 0; i < this.n; i++) {
                         for (int j = 0; j < this.n; j++) {
-                            double e = bm.get(bOff+i,rOff+j, c);
+                            float e = bm.get(bOff+i,rOff+j, c);
                             if (e > max) max = e;
                         }
                     }

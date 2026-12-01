@@ -9,7 +9,7 @@ public class CrossEntropyTensor extends Tensor {
     public Tensor softmax;
 
     private static Matrix crossEntropy(Matrix softmax, Matrix labels) {
-        Matrix mul = labels.clone().iterateSelf(x -> -x).mul(softmax.clone().iterateSelf(Math::log));
+        Matrix mul = labels.clone().iterateSelf(x -> -x).mul(softmax.clone().iterateSelf(aFloat -> (float) Math.log(aFloat)));
         if (mul instanceof BatchMatrix bm) {
             return bm.sumPerBatch();
         }
@@ -30,7 +30,7 @@ public class CrossEntropyTensor extends Tensor {
                 logits,
                 labels
         };
-        this.GRAD = this.softmax.MATRIX.clone().iterateSelf(_ -> 0.);
+        this.GRAD = this.softmax.MATRIX.clone().iterateSelf(_ -> 0f);
     }
 
     @Override

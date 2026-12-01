@@ -8,7 +8,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record RedstoneSecurityModulePredictionPayload(BlockPos pos, double[] data, boolean test) implements CustomPacketPayload {
+public record RedstoneSecurityModulePredictionPayload(BlockPos pos, float[] data, boolean test) implements CustomPacketPayload {
 
     public static final StreamCodec<FriendlyByteBuf, RedstoneSecurityModulePredictionPayload> CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, RedstoneSecurityModulePredictionPayload::pos,

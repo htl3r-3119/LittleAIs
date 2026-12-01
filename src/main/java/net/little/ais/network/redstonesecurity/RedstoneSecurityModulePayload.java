@@ -8,7 +8,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record RedstoneSecurityModulePayload(BlockPos pos, String owner, double[] required) implements CustomPacketPayload {
+public record RedstoneSecurityModulePayload(BlockPos pos, String owner, float[] required) implements CustomPacketPayload {
 
     public static final Type<RedstoneSecurityModulePayload> TYPE = new Type<>(LittleAIs.id("redstonesecuritymodule"));
 

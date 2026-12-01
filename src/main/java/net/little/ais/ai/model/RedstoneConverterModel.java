@@ -19,7 +19,7 @@ public class RedstoneConverterModel {
     Loss loss;
     Optimizer opt;
     public int EPOCHS;
-    public double LR;
+    public float LR;
     public final DataSet dataSet;
 
     public RedstoneConverterModel() {
@@ -31,7 +31,7 @@ public class RedstoneConverterModel {
         this.loss = new CrossEntropy();
         this.opt = new SGD(this.model.getParams());
         this.EPOCHS = 100;
-        this.LR = 0.1;
+        this.LR = 0.1f;
         this.dataSet = new DataSet();
     }
 

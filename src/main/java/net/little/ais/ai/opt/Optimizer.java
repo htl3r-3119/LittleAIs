@@ -17,6 +17,6 @@ public abstract class Optimizer {
         this.params.forEach(Tensor::zeroGrad);
     }
 
-    public abstract void step(double lr);
+    public abstract void step(float lr);
 
 }

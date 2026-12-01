@@ -90,7 +90,7 @@ public class RedstoneFunctionConverterBlock extends DiodeBlock implements Entity
         int right = readSignalFromRight(level, pos, state);
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof RedstoneFunctionConverterBlockEntity eR) {
-            if (!level.isClientSide()) eR.updateInputs(left, down, right);
+            if (!level.isClientSide()) eR.updateInputs(left, down, right, false);
             else eR.setChanged();
         }
         return Math.max(left, Math.max(down, right));
