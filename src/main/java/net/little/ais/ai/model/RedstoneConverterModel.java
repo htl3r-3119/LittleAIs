@@ -30,7 +30,7 @@ public class RedstoneConverterModel {
         ));
         this.loss = new CrossEntropy();
         this.opt = new SGD(this.model.getParams());
-        this.EPOCHS = 100;
+        this.EPOCHS = 4;
         this.LR = 0.1f;
         this.dataSet = new DataSet();
     }
@@ -47,17 +47,15 @@ public class RedstoneConverterModel {
         if (this.dataSet.isEmpty()) return Double.NaN;
         Tensor[][] dataBatches = this.dataSet.getTrainingData();
         double totalLoss = 0;
-        for (int i = 0; i < dataBatches.length; i++) {
-            Tensor[] trainingData = dataBatches[i];
-            for (int j = 0; j < this.EPOCHS; j++) {
-                Tensor logits = this.model.forward(trainingData[0]);
-                Tensor loss = this.loss.forward(logits, trainingData[1]);
-                totalLoss += loss.MATRIX.sum();
-                loss.backward();
+        Tensor[] trainingData = dataBatches[(int) (Math.random()*dataBatches.length)];
+        for (int j = 0; j < this.EPOCHS; j++) {
+            Tensor logits = this.model.forward(trainingData[0]);
+            Tensor loss = this.loss.forward(logits, trainingData[1]);
+            totalLoss += loss.MATRIX.sum();
+            loss.backward();
 
-                this.opt.step(this.LR);
-                this.opt.zeroGrad();
-            }
+            this.opt.step(this.LR);
+            this.opt.zeroGrad();
         }
         return totalLoss/EPOCHS;
     }
