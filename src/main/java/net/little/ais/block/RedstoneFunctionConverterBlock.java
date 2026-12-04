@@ -4,12 +4,13 @@ import net.little.ais.block.entity.RedstoneFunctionConverterBlockEntity;
 import net.little.ais.items.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -71,18 +72,23 @@ public class RedstoneFunctionConverterBlock extends DiodeBlock implements Entity
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (!player.isShiftKeyDown() && !player.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.REDSTONE_SIGNAL_CONVERTER_DATA_SHEET)) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof RedstoneFunctionConverterBlockEntity eR) {
-                BlockState blockState = state.setValue(IS_TRAINING, !state.getValue(IS_TRAINING));
-                level.setBlock(pos, blockState, Block.UPDATE_ALL);
-                player.sendOverlayMessage(Component.literal("Converter is Learning: " + blockState.getValue(IS_TRAINING)));
-                return InteractionResult.SUCCESS;
-            }
-            return InteractionResult.FAIL;
+    protected InteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (player.getMainHandItem().is(ModItems.REDSTONE_SIGNAL_CONVERTER_DATA_SHEET) || player.getOffhandItem().is(ModItems.REDSTONE_SIGNAL_CONVERTER_DATA_SHEET)) {
+            return itemStack.useOn(new UseOnContext(player, hand, hitResult));
         }
-        return super.useWithoutItem(state,level,pos,player,hitResult);
+        else if (itemStack.isEmpty() && hand == InteractionHand.MAIN_HAND) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
+            if (level.isClientSide()) return InteractionResult.SUCCESS;
+            BlockState nextState = state.setValue(IS_TRAINING, !state.getValue(IS_TRAINING));
+            level.setBlock(pos, nextState, UPDATE_ALL);
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.CONSUME;
     }
 
     @Override
@@ -93,7 +99,6 @@ public class RedstoneFunctionConverterBlock extends DiodeBlock implements Entity
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof RedstoneFunctionConverterBlockEntity eR) {
             if (!level.isClientSide()) eR.updateInputs(left, down, right, false);
-            else eR.setChanged();
         }
         return Math.max(left, Math.max(down, right));
     }

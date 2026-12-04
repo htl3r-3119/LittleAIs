@@ -29,7 +29,7 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
 
     private byte signal = 0;
     private final RedstoneConverterModel MODEL;
-    private int left = 0, down = 0, right = 0;
+    private int left = -1, down = -1, right = -1;
     private int ticksTraining = 0;
 
     public RedstoneFunctionConverterBlockEntity(BlockPos worldPosition, BlockState blockState) {
@@ -51,7 +51,7 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
                 eR.ticksTraining = 0;
                 level.setBlock(blockPos, blockState.setValue(RedstoneFunctionConverterBlock.IS_TRAINING, false), Block.UPDATE_ALL);
             }
-            eR.updateInputs(eR.left, eR.down, eR.right, true);
+            eR.updateInputs(eR.left(), eR.down(), eR.right(), true);
         }
     }
 
@@ -135,32 +135,39 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
         if (t instanceof RedstoneFunctionConverterBlockEntity rE) tick(level,blockPos,blockState,rE);
     }
 
+    private BlockState predictBlockstate(BlockState state, int left, int down, int right) {
+        this.signal = (byte) this.MODEL.predict(left, down, right);
+        this.left = left;
+        this.down = down;
+        this.right = right;
+        return state.setValue(RedstoneFunctionConverterBlock.POWERED_LEFT, this.left() > 0)
+                .setValue(RedstoneFunctionConverterBlock.POWERED_DOWN, this.down() > 0)
+                .setValue(RedstoneFunctionConverterBlock.POWERED_RIGHT, this.right() > 0)
+                .setValue(RedstoneFunctionConverterBlock.POWERED_UP, this.signal() > 0);
+    }
+
     public void updateInputs(int left, int down, int right, boolean force) {
+        updateInputs(getBlockState(), left, down, right, force);
+    }
+
+    public void updateInputs(BlockState state, int left, int down, int right, boolean force) {
         if (this.level == null || this.level.isClientSide()) return;
-        if (force || (this.left != left || this.down != down || this.right != right)) {
-            this.signal = (byte) this.MODEL.predict(left, down, right);
-            this.left = left;
-            this.down = down;
-            this.right = right;
-            BlockState blockState1 = getBlockState().setValue(RedstoneFunctionConverterBlock.POWERED_LEFT, this.left() > 0)
-                    .setValue(RedstoneFunctionConverterBlock.POWERED_DOWN, this.down() > 0)
-                    .setValue(RedstoneFunctionConverterBlock.POWERED_RIGHT, this.right() > 0)
-                    .setValue(RedstoneFunctionConverterBlock.POWERED_UP, this.signal() > 0);
-            level.setBlock(getBlockPos(), blockState1, Block.UPDATE_ALL);
-            this.setChanged();
-        }
+        if (!force && (this.left == left && this.down == down && this.right == right)) return;
+        BlockState blockState = predictBlockstate(state, left, down, right);
+        level.setBlock(getBlockPos(), blockState, Block.UPDATE_ALL);
+        this.setChanged();
     }
 
     public int left() {
-        return left;
+        return Math.clamp(this.left,0,15);
     }
 
     public int down() {
-        return down;
+        return Math.clamp(this.down,0,15);
     }
 
     public int right() {
-        return right;
+        return Math.clamp(this.right,0,15);
     }
 
     public void copyDataForSheet(CompoundTag output) {
@@ -185,7 +192,7 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
         for (Tensor t : parameters) {
             loadMatrix((i++%2==0 ? "w_" : "b_") + i, t.MATRIX, compoundTag);
         }
-        this.updateInputs(this.left, this.down, this.right, true);
+        this.updateInputs(this.left(), this.down(), this.right(), true);
     }
 
 }
