@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "little_ais",
 	"version": "${version}",
-	"name": "Little AIs",
+	"name": "Arget's Little AIs",
 	"description": "This mod implements redstone features with simple, little ai (neural networks) integrations",
 	"authors": [
 		"Arget_Istalri"

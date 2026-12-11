@@ -1,9 +1,11 @@
 package net.little.ais.block.entity;
 
+import net.little.ais.LittleAIs;
 import net.little.ais.ai.math.Matrix;
 import net.little.ais.ai.model.DataSet;
 import net.little.ais.ai.model.RedstoneConverterModel;
 import net.little.ais.ai.tensor.Tensor;
+import net.little.ais.block.ModBlocks;
 import net.little.ais.block.RedstoneFunctionConverterBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -29,8 +31,10 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
 
     private byte signal = 0;
     private final RedstoneConverterModel MODEL;
-    private int left = -1, down = -1, right = -1;
+    private byte left = -1, down = -1, right = -1;
     private int ticksTraining = 0;
+    private int delay = 0;
+    private static int DELAY = 4;
 
     public RedstoneFunctionConverterBlockEntity(BlockPos worldPosition, BlockState blockState) {
         super(ModBlockEntities.REDSTONE_FUNCTION_CONVERTER_BLOCK_ENTITY_BLOCK_ENTITY_TYPE, worldPosition, blockState);
@@ -51,8 +55,17 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
                 eR.ticksTraining = 0;
                 level.setBlock(blockPos, blockState.setValue(RedstoneFunctionConverterBlock.IS_TRAINING, false), Block.UPDATE_ALL);
             }
-            eR.updateInputs(eR.left(), eR.down(), eR.right(), true);
         }
+        if (eR.delay++ >= DELAY) {
+            RedstoneFunctionConverterBlock block = (RedstoneFunctionConverterBlock) ModBlocks.REDSTONE_FUNCTION_CONVERTER_BLOCK;
+            eR.updateInputs(
+                    block.readSignalFromLeft(level, blockPos, blockState),
+                    block.readSignalFromDown(level, blockPos, blockState),
+                    block.readSignalFromRight(level, blockPos, blockState),
+                    false
+            );
+            eR.delay = 0;
+        } else LittleAIs.LOGGER.info("TICK " + eR.delay);
     }
 
     @Override
@@ -132,14 +145,16 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
     }
 
     public static <T extends BlockEntity> void tick(Level level, BlockPos blockPos, BlockState blockState, T t) {
-        if (t instanceof RedstoneFunctionConverterBlockEntity rE) tick(level,blockPos,blockState,rE);
+        if (t instanceof RedstoneFunctionConverterBlockEntity rE) {
+            tick(level,blockPos,blockState,rE);
+        }
     }
 
     private BlockState predictBlockstate(BlockState state, int left, int down, int right) {
-        this.signal = (byte) this.MODEL.predict(left, down, right);
-        this.left = left;
-        this.down = down;
-        this.right = right;
+        this.left = (byte) left;
+        this.right = (byte) right;
+        this.down = (byte) down;
+        this.signal = this.predict(left, down, right);
         return state.setValue(RedstoneFunctionConverterBlock.POWERED_LEFT, this.left() > 0)
                 .setValue(RedstoneFunctionConverterBlock.POWERED_DOWN, this.down() > 0)
                 .setValue(RedstoneFunctionConverterBlock.POWERED_RIGHT, this.right() > 0)
@@ -193,6 +208,10 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
             loadMatrix((i++%2==0 ? "w_" : "b_") + i, t.MATRIX, compoundTag);
         }
         this.updateInputs(this.left(), this.down(), this.right(), true);
+    }
+
+    public byte predict(int left, int down, int right) {
+        return  (byte) this.MODEL.predict(left, down, right);
     }
 
 }

@@ -1,11 +1,10 @@
 package net.little.ais.block;
 
+import net.little.ais.LittleAIs;
 import net.little.ais.block.entity.RedstoneFunctionConverterBlockEntity;
 import net.little.ais.items.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -63,12 +62,17 @@ public class RedstoneFunctionConverterBlock extends DiodeBlock implements Entity
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         if (state.getValue(FACING) == direction) {
-            if (!(level.getBlockEntity(pos) instanceof RedstoneFunctionConverterBlockEntity rE)) {
-                return 0;
-            }
+            if (!(level.getBlockEntity(pos) instanceof RedstoneFunctionConverterBlockEntity rE)) return 0;
             return rE.signal();
         }
         return 0;
+    }
+
+    @Override
+    protected int getInputSignal(Level level, BlockPos pos, BlockState state) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (!(blockEntity instanceof RedstoneFunctionConverterBlockEntity eR)) return 0;
+        return eR.signal();
     }
 
     @Override
@@ -91,29 +95,17 @@ public class RedstoneFunctionConverterBlock extends DiodeBlock implements Entity
         return InteractionResult.CONSUME;
     }
 
-    @Override
-    protected int getInputSignal(Level level, BlockPos pos, BlockState state) {
-        int left = readSignalFromLeft(level, pos, state);
-        int down = readSignalFromDown(level, pos, state);
-        int right = readSignalFromRight(level, pos, state);
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof RedstoneFunctionConverterBlockEntity eR) {
-            if (!level.isClientSide()) eR.updateInputs(left, down, right, false);
-        }
-        return Math.max(left, Math.max(down, right));
-    }
-
-    private int readSignalFromDown(Level level, BlockPos pos, BlockState state) {
+    public int readSignalFromDown(Level level, BlockPos pos, BlockState state) {
         Direction value = state.getValue(FACING);
         BlockPos target = pos.relative(value);
         return level.getSignal(target, value);
     }
-    private int readSignalFromLeft(Level level, BlockPos pos, BlockState state) {
+    public int readSignalFromLeft(Level level, BlockPos pos, BlockState state) {
         Direction value = state.getValue(FACING).getClockWise();
         BlockPos target = pos.relative(value);
         return level.getSignal(target, value);
     }
-    private int readSignalFromRight(Level level, BlockPos pos, BlockState state) {
+    public int readSignalFromRight(Level level, BlockPos pos, BlockState state) {
         Direction value = state.getValue(FACING).getCounterClockWise();
         BlockPos target = pos.relative(value);
         return level.getSignal(target, value);
@@ -121,12 +113,7 @@ public class RedstoneFunctionConverterBlock extends DiodeBlock implements Entity
 
     @Override
     protected int getDelay(BlockState state) {
-        return 0;
-    }
-
-    @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        super.tick(state, level, pos, random);
+        return 1;
     }
 
     @Override
