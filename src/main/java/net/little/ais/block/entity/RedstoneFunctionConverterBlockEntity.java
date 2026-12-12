@@ -26,7 +26,7 @@ import java.util.Optional;
 
 public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
 
-    private static final int MAX_TRAINING_TIME = 20*30; // 20 ticks * 30 => 30 seconds of training
+    private static final int MAX_TRAINING_TIME = 20*16; // 20 ticks * 16 => 16 seconds of training
 
     private byte signal = 0;
     private final RedstoneConverterModel MODEL;
