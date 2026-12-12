@@ -1,6 +1,5 @@
 package net.little.ais.block.entity;
 
-import net.little.ais.LittleAIs;
 import net.little.ais.ai.math.Matrix;
 import net.little.ais.ai.model.DataSet;
 import net.little.ais.ai.model.RedstoneConverterModel;
@@ -48,7 +47,8 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
 
     public static void tick(Level level, BlockPos blockPos, BlockState blockState, RedstoneFunctionConverterBlockEntity eR) {
         if (level.isClientSide()) return;
-        if (blockState.getValue(RedstoneFunctionConverterBlock.IS_TRAINING)) {
+        Boolean training = blockState.getValue(RedstoneFunctionConverterBlock.IS_TRAINING);
+        if (training) {
             double train = eR.MODEL.train();
             eR.ticksTraining = eR.ticksTraining + 1;
             if (eR.ticksTraining >= MAX_TRAINING_TIME) {
@@ -59,13 +59,14 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
         if (eR.delay++ >= DELAY) {
             RedstoneFunctionConverterBlock block = (RedstoneFunctionConverterBlock) ModBlocks.REDSTONE_FUNCTION_CONVERTER_BLOCK;
             eR.updateInputs(
+                    blockState,
                     block.readSignalFromLeft(level, blockPos, blockState),
                     block.readSignalFromDown(level, blockPos, blockState),
                     block.readSignalFromRight(level, blockPos, blockState),
-                    false
+                    training
             );
             eR.delay = 0;
-        } else LittleAIs.LOGGER.info("TICK " + eR.delay);
+        }
     }
 
     @Override
@@ -161,16 +162,15 @@ public class RedstoneFunctionConverterBlockEntity extends BlockEntity {
                 .setValue(RedstoneFunctionConverterBlock.POWERED_UP, this.signal() > 0);
     }
 
-    public void updateInputs(int left, int down, int right, boolean force) {
+    private void updateInputs(int left, int down, int right, boolean force) {
         updateInputs(getBlockState(), left, down, right, force);
     }
 
-    public void updateInputs(BlockState state, int left, int down, int right, boolean force) {
+    private void updateInputs(BlockState state, int left, int down, int right, boolean force) {
         if (this.level == null || this.level.isClientSide()) return;
         if (!force && (this.left == left && this.down == down && this.right == right)) return;
         BlockState blockState = predictBlockstate(state, left, down, right);
-        level.setBlock(getBlockPos(), blockState, Block.UPDATE_ALL);
-        this.setChanged();
+        this.level.setBlock(getBlockPos(), blockState, Block.UPDATE_ALL);
     }
 
     public int left() {
