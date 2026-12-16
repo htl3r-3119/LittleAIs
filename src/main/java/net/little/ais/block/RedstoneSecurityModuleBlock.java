@@ -1,9 +1,13 @@
 package net.little.ais.block;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.little.ais.block.entity.RedstoneSecurityBlockEntity;
+import net.little.ais.network.redstonesecurity.RedstoneSecurityModuleDestroyPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -11,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -96,4 +101,18 @@ public class RedstoneSecurityModuleBlock extends HorizontalDirectionalBlock impl
         return 0;
     }
 
+    @Override
+    public void destroy(LevelAccessor level, BlockPos pos, BlockState state) {
+        super.destroy(level, pos, state);
+        if (!level.isClientSide()) {
+            level.players().stream().filter(player -> player.blockPosition().distSqr(new Vec3i(pos.getX(), pos.getY(), pos.getZ())) < 100).forEach(
+                    player -> {
+                        ServerPlayNetworking.send(
+                                (ServerPlayer) player,
+                                new RedstoneSecurityModuleDestroyPayload(pos)
+                        );
+                    }
+            );
+        }
+    }
 }

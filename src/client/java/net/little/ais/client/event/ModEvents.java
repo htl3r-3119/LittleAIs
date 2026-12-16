@@ -9,6 +9,7 @@ import net.little.ais.block.entity.RedstoneSecurityBlockEntity;
 import net.little.ais.client.gui.screen.RedstoneFunctionConverterScreen;
 import net.little.ais.client.gui.screen.RedstoneSecurityModuleScreen;
 import net.little.ais.items.ModItems;
+import net.little.ais.network.redstonesecurity.RedstoneSecurityModuleDestroyPayload;
 import net.little.ais.network.redstonesecurity.RedstoneSecurityModulePredictionResultPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -62,6 +63,16 @@ public class ModEvents {
                     Screen screen = Minecraft.getInstance().gui.screen();
                     if (screen instanceof RedstoneSecurityModuleScreen rsms) {
                         rsms.showPrediction(payload.res());
+                    }
+                }
+        );
+
+        ClientPlayNetworking.registerGlobalReceiver(
+                RedstoneSecurityModuleDestroyPayload.TYPE,
+                (redstoneSecurityModuleDestroyPayload, context) -> {
+                    Screen screen = Minecraft.getInstance().gui.screen();
+                    if (screen instanceof RedstoneSecurityModuleScreen rsms) {
+                        rsms.close(redstoneSecurityModuleDestroyPayload.pos());
                     }
                 }
         );

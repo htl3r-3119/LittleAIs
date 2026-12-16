@@ -174,4 +174,11 @@ public class RedstoneSecurityModuleScreen extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+
+    public void close(BlockPos pos) {
+        if (this.pos.equals(pos)) {
+            Minecraft.getInstance().setScreenAndShow(null);
+        }
+    }
+
 }
