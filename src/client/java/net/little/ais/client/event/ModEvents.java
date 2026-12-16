@@ -10,6 +10,7 @@ import net.little.ais.client.gui.screen.RedstoneFunctionConverterScreen;
 import net.little.ais.client.gui.screen.RedstoneSecurityModuleScreen;
 import net.little.ais.items.ModItems;
 import net.little.ais.network.redstonesecurity.RedstoneSecurityModuleDestroyPayload;
+import net.little.ais.network.redstonefunctionconverter.RedstoneFunctionConverterDestroyPayload;
 import net.little.ais.network.redstonesecurity.RedstoneSecurityModulePredictionResultPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -73,6 +74,16 @@ public class ModEvents {
                     Screen screen = Minecraft.getInstance().gui.screen();
                     if (screen instanceof RedstoneSecurityModuleScreen rsms) {
                         rsms.close(redstoneSecurityModuleDestroyPayload.pos());
+                    }
+                }
+        );
+
+        ClientPlayNetworking.registerGlobalReceiver(
+                RedstoneFunctionConverterDestroyPayload.TYPE,
+                (redstoneFunctionConverterDestroyPayload, context) -> {
+                    Screen screen = Minecraft.getInstance().gui.screen();
+                    if (screen instanceof RedstoneFunctionConverterScreen rcs) {
+                        rcs.close(redstoneFunctionConverterDestroyPayload.pos());
                     }
                 }
         );

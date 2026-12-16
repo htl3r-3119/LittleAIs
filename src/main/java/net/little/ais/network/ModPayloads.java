@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.little.ais.ai.math.BatchMatrix;
 import net.little.ais.ai.model.DataSet;
 import net.little.ais.block.entity.RedstoneFunctionConverterBlockEntity;
+import net.little.ais.network.redstonefunctionconverter.RedstoneFunctionConverterDestroyPayload;
 import net.little.ais.network.redstonesecurity.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -46,6 +47,16 @@ public class ModPayloads {
         PayloadTypeRegistry.clientboundPlay().register(
                 RedstoneSecurityModuleDestroyPayload.TYPE,
                 RedstoneSecurityModuleDestroyPayload.CODEC
+        );
+
+        PayloadTypeRegistry.clientboundPlay().register(
+                RedstoneFunctionConverterDestroyPayload.TYPE,
+                RedstoneFunctionConverterDestroyPayload.CODEC
+        );
+
+        PayloadTypeRegistry.serverboundPlay().register(
+                RedstoneFunctionConverterDestroyPayload.TYPE,
+                RedstoneFunctionConverterDestroyPayload.CODEC
         );
 
         ServerPlayNetworking.registerGlobalReceiver(
