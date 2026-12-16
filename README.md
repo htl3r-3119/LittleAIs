@@ -3,7 +3,7 @@
 
 The aim of this project is to submit a Minecraft mod as part of Hackcraft 26/27, organised by Hackclub. The following user stories describe the mod and its desired features in more detail.
 
-## 1. Version Control mit Git und GitHub
+## 1. Version Control with Git und GitHub
 
 As a developer,
 I want to be able to manage my code without having to keep creating manual copies of my project. I want to be able to access previous versions of my project in the event of errors or changes, and to work from there. Should this project become a team effort, I want to be able to work with my team members without us getting in each other’s way or hindering one another.

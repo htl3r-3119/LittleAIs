@@ -9,6 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.FittingMultiLineTextWidget;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix3x2fStack;
 
@@ -98,4 +99,9 @@ public class RedstoneFunctionConverterScreen extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+
+    public void close(BlockPos pos) {
+        if (this.entity.getBlockPos().equals(pos)) Minecraft.getInstance().setScreenAndShow(null);
+    }
+
 }

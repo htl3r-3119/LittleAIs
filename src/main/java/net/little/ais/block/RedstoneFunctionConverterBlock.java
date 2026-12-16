@@ -1,10 +1,13 @@
 package net.little.ais.block;
 
-import net.little.ais.LittleAIs;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.little.ais.block.entity.RedstoneFunctionConverterBlockEntity;
 import net.little.ais.items.ModItems;
+import net.little.ais.network.redstonefunctionconverter.RedstoneFunctionConverterDestroyPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -12,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.EntityBlock;
@@ -121,4 +125,16 @@ public class RedstoneFunctionConverterBlock extends DiodeBlock implements Entity
         builder.add(FACING, POWERED, POWERED_LEFT, POWERED_DOWN, POWERED_RIGHT, POWERED_UP, IS_TRAINING);
     }
 
+    @Override
+    public void destroy(LevelAccessor level, BlockPos pos, BlockState state) {
+        super.destroy(level, pos, state);
+        if (!level.isClientSide()) {
+            level.players()
+                    .stream()
+                    .filter(player -> player.blockPosition().distSqr(new Vec3i(pos.getX(), pos.getY(), pos.getZ())) < 100)
+                    .forEach(player -> {
+                        ServerPlayNetworking.send((ServerPlayer) player, new RedstoneFunctionConverterDestroyPayload(pos));
+                    });
+        }
+    }
 }
