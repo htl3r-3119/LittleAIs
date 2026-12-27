@@ -10,7 +10,7 @@ I want to be able to manage my code without having to keep creating manual copie
 
 Acceptance criteria
 - All team members use Git
-- A repository exists on GitHub, that is a fork of the example-mod repository **https://github.com/FabricMC/fabric-example-mod**
+- A repository exists on GitHub and extends the example-mod repository **https://github.com/FabricMC/fabric-example-mod**
 - Every team member has a clone of the repository
 - The work is split on different dedicated branches
 - Team members can switch between branches for different tasks
