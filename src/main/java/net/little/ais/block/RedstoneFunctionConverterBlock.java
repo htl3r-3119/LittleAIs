@@ -1,8 +1,6 @@
 package net.little.ais.block;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.little.ais.LittleAIs;
 import net.little.ais.block.entity.RedstoneFunctionConverterBlockEntity;
 import net.little.ais.items.ModItems;
 import net.little.ais.network.redstonefunctionconverter.RedstoneFunctionConverterDestroyPayload;
