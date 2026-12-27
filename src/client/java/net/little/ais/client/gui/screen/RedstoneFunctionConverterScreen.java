@@ -37,9 +37,9 @@ public class RedstoneFunctionConverterScreen extends Screen {
                 WIDTH/2,HEIGHT,
                 Component.literal(
                         """
-                                This handy redstone component lets you transform a function from up to three redstone signals into a function of your choosing. The entries on the right represent the three inputs and output. The values use the signal strength.
+                                This handy redstone component lets you transform up to three redstone signals into a signal with the strength of your choosing. The values on the left from the entries represent the three input signals and on the right is the required output signal. The values are represented by the signal strength.
                                 
-                                This component uses the provided examples to estimate the required function. You don't have to type out every single scenario. Giving examples of some key values should be sufficient. Provide more details if necessary."""),
+                                This component uses the provided examples to estimate the desired function. You don't have to type out every single scenario. Giving examples of some key values should be sufficient. Provide more details if necessary."""),
                 Minecraft.getInstance().font
         );
         this.addRenderableWidget(multiLineTextWidget);
